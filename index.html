@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Catan Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --parchment:#f3e6c2;
+  --parchment-dk:#d9c79a;
+  --parchment-shade:#bfa46f;
+  --ink:#33231a;
+  --ink-soft:#5b3f26;
+  --wood-l:#b48a5e;
+  --wood-m:#8b5a3a;
+  --wood-d:#5d3922;
+  --wood-vd:#3a2210;
+  --gold:#c89b3c;
+  --gold-d:#8b6420;
+  --green:#2c8a3e;
+  --green-l:#6fc977;
+  --red:#b32b1e;
+  --cream:#f5e9c8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  font-family:'EB Garamond',Georgia,serif;
+  color:var(--ink);
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255,235,180,.5), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(180,120,60,.25), transparent 60%),
+    linear-gradient(135deg,#f3e3b8 0%,#e0c994 50%,#d6b878 100%);
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.10 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  box-shadow:inset 0 0 200px rgba(80,40,10,.35);
+}
+h1,h2,h3,h4{font-family:'Cinzel',serif;letter-spacing:.04em;color:var(--ink);font-weight:700}
+button{font-family:'EB Garamond',serif;cursor:pointer;border:none;outline:none}
+input,select{font-family:'EB Garamond',serif;font-size:16px}
+
+/* Wood-grain helper for buttons & panels */
+.wood-bg{
+  background:
+    repeating-linear-gradient(92deg,
+      rgba(40,20,5,.0) 0px,
+      rgba(40,20,5,.05) 1px,
+      rgba(40,20,5,.10) 2px,
+      rgba(40,20,5,.0) 3px,
+      rgba(40,20,5,.0) 28px),
+    repeating-linear-gradient(90deg,
+      rgba(255,220,170,.0) 0px,
+      rgba(255,220,170,.06) 6px,
+      rgba(255,220,170,.0) 12px),
+    linear-gradient(180deg,var(--wood-l),var(--wood-m) 60%,var(--wood-d));
+  color:#f5e7c2;
+}
+.parchment{
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,250,220,.6), transparent 60%),
+    linear-gradient(180deg,#f7eac7,#e9d6a3);
+  border:2px solid var(--wood-d);
+  border-radius:14px;
+  box-shadow:
+    0 4px 16px rgba(50,25,5,.35),
+    inset 0 0 60px rgba(140,90,30,.15);
+}
+
+/* =================== Setup Screen =================== */
+#setup-screen{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:40px 20px;
+}
+.setup-card{
+  width:100%;max-width:560px;
+  padding:38px 36px 30px;
+  text-align:center;
+}
+.setup-card h1{
+  font-size:54px;line-height:1;margin-bottom:6px;
+  color:var(--wood-vd);
+  text-shadow:0 1px 0 rgba(255,240,200,.6),0 2px 4px rgba(0,0,0,.15);
+}
+.setup-card .tag{
+  font-family:'IM Fell English',serif;font-style:italic;
+  color:var(--ink-soft);font-size:18px;margin-bottom:26px;
+}
+.setup-row{
+  display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:18px;
+}
+.setup-row label{font-family:'Cinzel',serif;font-size:15px;letter-spacing:.04em}
+.count-btns{display:inline-flex;gap:6px}
+.count-btns button{
+  width:38px;height:38px;border-radius:8px;font-size:18px;font-weight:600;
+  border:2px solid var(--wood-d);
+  background:linear-gradient(180deg,#f6e3b6,#e0c489);color:var(--ink);
+}
+.count-btns button.active{
+  background:linear-gradient(180deg,var(--wood-l),var(--wood-m));color:#fff;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.3);
+}
+.player-list{display:flex;flex-direction:column;gap:10px;margin:18px 0 24px}
+.player-row{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;
+  background:rgba(255,250,220,.5);
+  border:1.5px solid var(--wood-m);border-radius:10px;
+}
+.player-row .num{
+  font-family:'Cinzel',serif;font-weight:700;color:var(--wood-d);
+  width:24px;text-align:center;
+}
+.player-row input[type="text"]{
+  flex:1;padding:7px 10px;border:1.5px solid var(--wood-m);border-radius:6px;
+  background:#fdf3d4;color:var(--ink);
+}
+.color-swatches{display:flex;gap:5px;flex-wrap:wrap}
+.swatch{
+  width:26px;height:26px;border-radius:50%;cursor:pointer;
+  border:2px solid rgba(0,0,0,.4);
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+.swatch:hover{transform:scale(1.12)}
+.swatch.selected{
+  border:3px solid var(--wood-vd);
+  box-shadow:0 0 0 2px rgba(255,255,255,.6),0 0 8px rgba(0,0,0,.4);
+  transform:scale(1.15);
+}
+.swatch.taken{opacity:.25;cursor:not-allowed}
+.btn-primary{
+  display:inline-block;
+  padding:12px 32px;
+  font-family:'Cinzel',serif;font-size:18px;letter-spacing:.06em;
+  color:#f8eac0;
+  border:2px solid var(--wood-vd);
+  border-radius:10px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,230,180,.4),
+    inset 0 -3px 6px rgba(0,0,0,.25),
+    0 4px 10px rgba(40,20,0,.4);
+  transition:transform .08s ease,box-shadow .12s ease;
+}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px)}
+.btn-primary:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+
+/* =================== Game Screen =================== */
+#game-screen{
+  position:relative;z-index:1;
+  display:grid;
+  grid-template-columns:1fr 360px;
+  gap:18px;
+  padding:14px;
+  min-height:100vh;
+}
+.board-area{
+  position:relative;
+  display:flex;flex-direction:column;
+  border-radius:18px;
+  padding:14px;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255,245,210,.4), transparent 70%),
+    linear-gradient(180deg,#ead9aa,#d1b277);
+  border:3px solid var(--wood-d);
+  box-shadow:
+    0 6px 24px rgba(40,20,0,.4),
+    inset 0 0 80px rgba(120,70,20,.2);
+}
+.turn-bar{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;
+  margin-bottom:8px;padding:8px 10px;
+  background:rgba(50,30,10,.18);
+  border-radius:10px;
+}
+.turn-tag{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 12px 5px 8px;
+  border-radius:18px;
+  background:rgba(255,255,255,.35);
+  border:1.5px solid rgba(50,30,10,.4);
+  font-family:'Cinzel',serif;font-size:13px;
+  color:var(--ink);
+  transition:all .2s ease;
+}
+.turn-tag .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(0,0,0,.5)}
+.turn-tag .vp{font-weight:600;color:var(--wood-d);margin-left:4px}
+.turn-tag.active{
+  background:rgba(255,250,220,.95);
+  box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,210,90,.6);
+  transform:scale(1.05);
+}
+
+#board{
+  flex:1;
+  width:100%;height:auto;
+  user-select:none;
+}
+.hex-poly{
+  stroke:#3a2210;stroke-width:2.5;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));
+}
+.hex-overlay{fill:rgba(0,0,0,0);cursor:pointer}
+.token-bg{fill:#f4e3b3;stroke:#3a2210;stroke-width:1.5}
+.token-num{font-family:'Cinzel',serif;font-weight:700;font-size:18px;text-anchor:middle;dominant-baseline:central}
+.token-num.red{fill:#b32b1e}
+.token-num.black{fill:#2a1a0a}
+.dot{fill:#2a1a0a}
+.dot.red{fill:#b32b1e}
+.road-line{stroke-linecap:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.bldg-stroke{stroke:#1c0f06;stroke-width:1.2;stroke-linejoin:round}
+.spot-vertex{
+  fill:rgba(70,200,90,.55);stroke:#0d5018;stroke-width:1.5;
+  cursor:pointer;
+  animation:pulse 1.4s ease-in-out infinite;
+}
+.spot-edge{
+  stroke:rgba(70,200,90,.7);stroke-width:10;stroke-linecap:round;
+  cursor:pointer;
+  animation:pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:.55}
+  50%{opacity:1}
+}
+
+/* Tooltip */
+#tooltip{
+  position:fixed;display:none;pointer-events:none;
+  padding:6px 10px;border-radius:6px;
+  background:rgba(40,25,10,.92);color:#f8e7b8;
+  font-family:'EB Garamond',serif;font-size:14px;
+  border:1px solid var(--gold);
+  z-index:50;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+
+/* =================== Side Panel =================== */
+.side-panel{
+  display:flex;flex-direction:column;gap:12px;
+  padding:14px;
+  border-radius:18px;
+  border:3px solid var(--wood-d);
+  background:
+    repeating-linear-gradient(91deg,
+      rgba(40,20,5,0) 0px,
+      rgba(40,20,5,.06) 1px,
+      rgba(40,20,5,.10) 2px,
+      rgba(40,20,5,0) 3px,
+      rgba(40,20,5,0) 26px),
+    repeating-linear-gradient(90deg,
+      rgba(255,220,170,0) 0px,
+      rgba(255,220,170,.05) 6px,
+      rgba(255,220,170,0) 12px),
+    linear-gradient(180deg,var(--wood-l),var(--wood-m) 50%,var(--wood-d));
+  box-shadow:
+    0 6px 24px rgba(40,20,0,.4),
+    inset 0 0 30px rgba(0,0,0,.2);
+  color:#f5e7c2;
+}
+.panel-title{
+  font-family:'Cinzel',serif;font-size:13px;letter-spacing:.08em;
+  text-transform:uppercase;color:#fbe5a4;
+  margin-bottom:6px;
+}
+.panel-section{
+  background:rgba(35,18,5,.35);
+  border:1px solid rgba(255,225,180,.18);
+  border-radius:9px;
+  padding:9px 11px;
+}
+.active-banner{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  border-radius:10px;
+  background:linear-gradient(90deg,rgba(255,220,140,.15),rgba(255,220,140,.04));
+  border:1.5px solid var(--gold);
+}
+.active-banner .dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;flex-shrink:0}
+.active-banner .nm{font-family:'Cinzel',serif;font-weight:700;font-size:18px}
+.active-banner .ph{margin-left:auto;font-family:'IM Fell English',serif;font-style:italic;font-size:14px;color:#fbe5a4}
+
+.resources{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.res-card{
+  display:flex;flex-direction:column;align-items:center;
+  padding:6px 4px;
+  border-radius:7px;
+  background:rgba(255,240,200,.92);
+  color:var(--ink);
+  border:1px solid var(--wood-vd);
+}
+.res-card .ic{font-size:22px;line-height:1}
+.res-card .nm{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.res-card .ct{font-family:'Cinzel',serif;font-size:18px;font-weight:700}
+
+.scoreboard{display:flex;flex-direction:column;gap:5px}
+.score-row{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 9px;
+  border-radius:6px;
+  background:rgba(255,235,180,.12);
+}
+.score-row .dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #000}
+.score-row .nm{flex:1;font-family:'Cinzel',serif;font-size:14px}
+.score-row .vp{font-family:'Cinzel',serif;font-weight:700;color:#fbe5a4}
+.score-row.me{background:rgba(255,225,140,.22)}
+
+.dice-area{display:flex;justify-content:center;gap:14px;margin:6px 0 4px}
+.die{
+  width:54px;height:54px;border-radius:10px;
+  background:linear-gradient(180deg,#fbf3d3,#e3d098);
+  color:#2a1a0a;
+  display:flex;align-items:center;justify-content:center;
+  font-size:38px;line-height:1;
+  border:2px solid var(--wood-vd);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 2px 4px rgba(0,0,0,.3);
+  transition:transform .15s ease;
+}
+.die.rolling{animation:tumble .12s linear infinite}
+@keyframes tumble{
+  0%{transform:rotate(0deg) translateY(0)}
+  50%{transform:rotate(20deg) translateY(-4px)}
+  100%{transform:rotate(-10deg) translateY(0)}
+}
+.dice-result{
+  text-align:center;font-family:'Cinzel',serif;font-size:14px;color:#fbe5a4;
+  min-height:20px;
+}
+
+.btn-row{display:flex;gap:8px}
+.btn-row .btn-primary{flex:1;padding:10px 8px;font-size:15px}
+
+.build-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.build-btn{
+  display:flex;flex-direction:column;align-items:flex-start;
+  padding:7px 9px;
+  border-radius:8px;
+  background:linear-gradient(180deg,#f5deb0,#dcc081);
+  color:var(--ink);
+  border:1.5px solid var(--wood-vd);
+  text-align:left;
+  cursor:pointer;
+  transition:transform .08s ease,box-shadow .12s ease;
+}
+.build-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.build-btn:disabled{opacity:.45;cursor:not-allowed}
+.build-btn.active{
+  background:linear-gradient(180deg,#fbe6a0,#d4ae5b);
+  box-shadow:inset 0 0 0 2px var(--gold),0 0 8px rgba(255,210,90,.5);
+}
+.build-btn .name{font-family:'Cinzel',serif;font-size:13px;font-weight:700;letter-spacing:.03em}
+.build-btn .vp-tag{font-size:11px;color:var(--wood-d);font-style:italic}
+.build-btn .cost{
+  font-size:11px;color:var(--ink-soft);margin-top:2px;
+  display:flex;flex-wrap:wrap;gap:4px;
+}
+.build-btn .cost span{display:inline-flex;align-items:center;gap:1px}
+
+.trade-row{display:flex;align-items:center;gap:5px;font-size:13px;flex-wrap:wrap}
+.trade-row select{padding:3px 5px;border-radius:4px;border:1px solid var(--wood-vd);background:#fdf3d4;color:var(--ink)}
+.trade-btn{
+  padding:5px 11px;border-radius:6px;border:1.5px solid var(--wood-vd);
+  background:linear-gradient(180deg,#f5deb0,#dcc081);
+  font-family:'Cinzel',serif;font-size:12px;color:var(--ink);
+}
+.trade-btn:disabled{opacity:.5;cursor:not-allowed}
+
+#message{
+  min-height:38px;
+  padding:6px 10px;
+  border-radius:8px;
+  background:rgba(35,18,5,.45);
+  border:1px solid rgba(255,225,180,.2);
+  font-family:'IM Fell English',serif;font-size:14px;color:#fbe5a4;
+  display:flex;align-items:center;
+}
+#message.error{background:rgba(120,30,20,.55);color:#ffe0c0;border-color:#b32b1e}
+#message.success{background:rgba(40,90,40,.45);color:#daf3d0;border-color:#3a8b3a}
+
+/* =================== Win Screen =================== */
+#win-screen{
+  position:fixed;inset:0;z-index:100;
+  display:none;
+  align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,rgba(50,30,5,.85),rgba(20,10,0,.95));
+  backdrop-filter:blur(2px);
+}
+#win-screen.show{display:flex}
+.win-card{
+  text-align:center;padding:50px 60px;
+  animation:winin .5s ease-out;
+}
+@keyframes winin{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.win-card .crown{font-size:60px;margin-bottom:8px;filter:drop-shadow(0 4px 12px rgba(255,200,80,.7))}
+.win-card h2{font-size:28px;letter-spacing:.05em;color:var(--wood-vd);margin-bottom:6px}
+.win-card .winner-name{
+  font-family:'Cinzel',serif;font-size:46px;font-weight:700;
+  margin:6px 0 6px;
+  text-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+.win-card .vp-final{
+  font-family:'IM Fell English',serif;font-style:italic;font-size:20px;
+  color:var(--ink-soft);margin-bottom:24px;
+}
+
+/* Mobile */
+@media (max-width:900px){
+  #game-screen{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ============== Setup Screen ============== -->
+<div id="setup-screen">
+  <div class="setup-card parchment">
+    <h1>Catan Creator</h1>
+    <div class="tag">— a hot-seat game of trade & settlement —</div>
+
+    <div class="setup-row">
+      <label>Players:</label>
+      <div class="count-btns" id="count-btns">
+        <button data-n="2">2</button>
+        <button data-n="3">3</button>
+        <button data-n="4">4</button>
+      </div>
+    </div>
+
+    <div class="player-list" id="player-list"></div>
+
+    <button id="start-btn" class="btn-primary wood-bg">Start Game</button>
+  </div>
+</div>
+
+<!-- ============== Game Screen ============== -->
+<div id="game-screen" hidden>
+  <div class="board-area">
+    <div class="turn-bar" id="turn-bar"></div>
+    <svg id="board" viewBox="-360 -340 720 680" preserveAspectRatio="xMidYMid meet">
+      <defs id="board-defs"></defs>
+      <g id="layer-hexes"></g>
+      <g id="layer-tokens"></g>
+      <g id="layer-edges-spots"></g>
+      <g id="layer-roads"></g>
+      <g id="layer-buildings"></g>
+      <g id="layer-vertex-spots"></g>
+      <g id="layer-overlays"></g>
+    </svg>
+  </div>
+
+  <aside class="side-panel">
+    <div class="active-banner" id="active-banner">
+      <span class="dot" id="active-dot"></span>
+      <span class="nm" id="active-name"></span>
+      <span class="ph" id="active-phase"></span>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Your Resources</div>
+      <div class="resources" id="resources"></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Scoreboard (first to 15 VP wins)</div>
+      <div class="scoreboard" id="scoreboard"></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Dice</div>
+      <div class="dice-area">
+        <div class="die" id="die1">⚀</div>
+        <div class="die" id="die2">⚀</div>
+      </div>
+      <div class="dice-result" id="dice-result">&nbsp;</div>
+      <div class="btn-row" style="margin-top:6px">
+        <button id="roll-btn" class="btn-primary wood-bg">Roll Dice</button>
+        <button id="end-btn" class="btn-primary wood-bg">End Turn</button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Build</div>
+      <div class="build-grid" id="build-grid"></div>
+      <div style="margin-top:6px;text-align:center">
+        <button id="cancel-build" class="trade-btn" style="display:none">Cancel</button>
+      </div>
+    </div>
+
+    <div class="panel-section" id="trade-section" style="display:none">
+      <div class="panel-title">Bank Trade (2:1, requires Store)</div>
+      <div class="trade-row">
+        Give 2
+        <select id="trade-give"></select>
+        for 1
+        <select id="trade-recv"></select>
+        <button id="trade-btn" class="trade-btn">Trade</button>
+      </div>
+    </div>
+
+    <div id="message">&nbsp;</div>
+  </aside>
+</div>
+
+<!-- ============== Win Screen ============== -->
+<div id="win-screen">
+  <div class="win-card parchment">
+    <div class="crown">👑</div>
+    <h2>Victory!</h2>
+    <div class="winner-name" id="winner-name">Player</div>
+    <div class="vp-final" id="winner-vp">15 victory points</div>
+    <button id="newgame-btn" class="btn-primary wood-bg">New Game</button>
+  </div>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+(() => {
+'use strict';
+
+// ==================== Constants ====================
+const COLORS = [
+  { id:'red',    hex:'#c0392b', name:'Crimson' },
+  { id:'blue',   hex:'#2473b6', name:'Cobalt'  },
+  { id:'orange', hex:'#e67e22', name:'Amber'   },
+  { id:'purple', hex:'#7e3f93', name:'Violet'  },
+  { id:'white',  hex:'#ecdfba', name:'Ivory'   },
+  { id:'teal',   hex:'#16a085', name:'Teal'    },
+];
+
+const RES_INFO = {
+  wood:  { color:'#2d5a3d', icon:'🌲', label:'Wood'  },
+  sheep: { color:'#bccd6f', icon:'🐑', label:'Sheep' },
+  clay:  { color:'#bb6135', icon:'🧱', label:'Clay'  },
+  stone: { color:'#6f7c87', icon:'⛰️', label:'Stone' },
+  desert:{ color:'#d4b173', icon:'🏜️',label:'Desert'},
+};
+const RES_LIST = ['wood','sheep','clay','stone'];
+
+const COSTS = {
+  road:      { wood:1, clay:1 },
+  cabin:     { wood:1, sheep:1 },
+  cottage:   { wood:1, sheep:1, stone:2, clay:1 },
+  treehouse: { wood:1 },
+  store:     { wood:2, stone:2 },
+};
+const VP_VALUE = { cabin:1, cottage:3, treehouse:1, store:2 };
+
+const BUILD_INFO = {
+  road:      { name:'Road',      desc:'connects to existing road or building' },
+  cabin:     { name:'Cabin',     desc:'1 VP — produces 1 per adjacent hex'    },
+  cottage:   { name:'Cottage',   desc:'3 VP — upgrade your cabin (×2 yield)'  },
+  treehouse: { name:'Tree House',desc:'1 VP — +1 wood at start of your turn'  },
+  store:     { name:'Store',     desc:'2 VP — enables 2:1 bank trades'        },
+};
+
+const HEX_SIZE = 60;
+const SQRT3 = Math.sqrt(3);
+
+// Number frequency (Catan dot count, approximated)
+const DOT_COUNT = { 2:1, 3:2, 4:3, 5:4, 6:5, 8:5, 9:4, 10:3, 11:2, 12:1 };
+
+// Unicode dice
+const DIE_FACE = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
+
+// ==================== Game State ====================
+let state = null;
+
+function defaultState(){
+  return {
+    phase:'setup',
+    players:[],            // [{id,name,color,hex,resources,vp,buildings:Set,roads:Set,treehouseCount,storeCount,cabinCount,cottageCount}]
+    currentPlayer:0,
+    hexes:[],              // [{q,r,x,y,corners:[{x,y}],vertexKeys:[],edgeKeys:[],resource,number}]
+    vertices:new Map(),    // key -> {x,y,hexIndices:[],building:{type,owner}|null}
+    edges:new Map(),       // key -> {v1,v2,x1,y1,x2,y2,road:{owner}|null}
+    vertexAdjacency:new Map(), // key -> Set<key>
+    placementQueue:[],     // [{player,action,initial2?}]
+    placementIndex:0,
+    lastPlacedCabinKey:null,
+    turnPhase:'preRoll',   // 'preRoll' | 'postRoll'
+    buildMode:null,
+    lastRoll:null,
+    rolling:false,
+  };
+}
+
+// ==================== Utility ====================
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function $(id){ return document.getElementById(id); }
+function el(tag, attrs={}, ...children){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  for(const c of children){ if(c==null) continue; e.appendChild(typeof c==='string'?document.createTextNode(c):c); }
+  return e;
+}
+function div(cls, html){ const d=document.createElement('div'); if(cls) d.className=cls; if(html!=null) d.innerHTML=html; return d; }
+function vKey(x,y){ return `${Math.round(x)},${Math.round(y)}`; }
+function eKey(a,b){ return [a,b].sort().join('|'); }
+
+// ==================== Hex grid ====================
+function axialToPixel(q,r){
+  return { x: HEX_SIZE * SQRT3 * (q + r/2), y: HEX_SIZE * 1.5 * r };
+}
+function hexCorners(cx, cy){
+  const out=[];
+  for(let i=0;i<6;i++){
+    const a=(-90 + 60*i) * Math.PI/180;
+    out.push({ x: cx + HEX_SIZE * Math.cos(a), y: cy + HEX_SIZE * Math.sin(a) });
+  }
+  return out;
+}
+
+// Build hex map, vertices, edges
+function buildBoard(){
+  const hexes=[];
+  for(let r=-2;r<=2;r++){
+    const qMin = Math.max(-2, -2-r);
+    const qMax = Math.min(2,  2-r);
+    for(let q=qMin;q<=qMax;q++){
+      const {x,y} = axialToPixel(q,r);
+      hexes.push({ q,r,x,y, corners:hexCorners(x,y) });
+    }
+  }
+  // Resource distribution: 5,5,4,4 with one variant for 19th = desert
+  const resPool = shuffle([
+    ...Array(5).fill('wood'),
+    ...Array(5).fill('sheep'),
+    ...Array(4).fill('clay'),
+    ...Array(4).fill('stone'),
+    'desert',
+  ]);
+  const numPool = shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]);
+  let ni=0;
+  for(const h of hexes){
+    h.resource = resPool.shift();
+    h.number = h.resource==='desert' ? null : numPool[ni++];
+  }
+
+  const vertices = new Map();
+  const edges    = new Map();
+  const adj      = new Map();
+
+  hexes.forEach((hex, hexIdx)=>{
+    hex.vertexKeys=[];
+    hex.edgeKeys=[];
+    for(let i=0;i<6;i++){
+      const c = hex.corners[i];
+      const k = vKey(c.x, c.y);
+      hex.vertexKeys.push(k);
+      if(!vertices.has(k))
+        vertices.set(k, { x:c.x, y:c.y, hexIndices:[], building:null });
+      vertices.get(k).hexIndices.push(hexIdx);
+    }
+    for(let i=0;i<6;i++){
+      const k1 = hex.vertexKeys[i];
+      const k2 = hex.vertexKeys[(i+1)%6];
+      const ek = eKey(k1,k2);
+      hex.edgeKeys.push(ek);
+      if(!edges.has(ek)){
+        const v1=vertices.get(k1), v2=vertices.get(k2);
+        edges.set(ek, { v1:k1, v2:k2, x1:v1.x, y1:v1.y, x2:v2.x, y2:v2.y, road:null });
+      }
+      if(!adj.has(k1)) adj.set(k1, new Set());
+      if(!adj.has(k2)) adj.set(k2, new Set());
+      adj.get(k1).add(k2);
+      adj.get(k2).add(k1);
+    }
+  });
+
+  return { hexes, vertices, edges, adj };
+}
+
+// ==================== Setup Screen ====================
+const setupModel = { count:3, players:[] };
+
+function initSetup(){
+  // default players
+  setupModel.players = [
+    { name:'Alex',  color:'red'    },
+    { name:'Brett', color:'blue'   },
+    { name:'Casey', color:'orange' },
+    { name:'Dana',  color:'purple' },
+  ];
+  setupModel.count = 3;
+  renderSetup();
+  document.querySelectorAll('#count-btns button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      setupModel.count = +b.dataset.n;
+      renderSetup();
+    });
+  });
+  $('start-btn').addEventListener('click', startGame);
+}
+
+function renderSetup(){
+  document.querySelectorAll('#count-btns button').forEach(b=>{
+    b.classList.toggle('active', +b.dataset.n === setupModel.count);
+  });
+
+  const list = $('player-list');
+  list.innerHTML='';
+  // ensure unique colors for visible players
+  const visible = setupModel.players.slice(0, setupModel.count);
+  // resolve duplicate colors
+  const used = new Set();
+  visible.forEach((p,i)=>{
+    if(used.has(p.color)){
+      const free = COLORS.find(c=>!used.has(c.id));
+      if(free) p.color = free.id;
+    }
+    used.add(p.color);
+  });
+
+  visible.forEach((p,i)=>{
+    const row = div('player-row');
+    row.innerHTML = `<span class="num">${i+1}</span>`;
+    const inp = document.createElement('input');
+    inp.type='text'; inp.value=p.name; inp.maxLength=14;
+    inp.addEventListener('input', ()=>{ p.name = inp.value.trim() || `Player ${i+1}`; });
+    row.appendChild(inp);
+
+    const sw = div('color-swatches');
+    COLORS.forEach(c=>{
+      const dot = document.createElement('div');
+      dot.className='swatch';
+      dot.style.background = c.hex;
+      dot.title = c.name;
+      const takenBy = visible.find((q,j)=>j!==i && q.color===c.id);
+      if(p.color===c.id) dot.classList.add('selected');
+      if(takenBy) dot.classList.add('taken');
+      dot.addEventListener('click', ()=>{
+        if(takenBy) return;
+        p.color = c.id;
+        renderSetup();
+      });
+      sw.appendChild(dot);
+    });
+    row.appendChild(sw);
+    list.appendChild(row);
+  });
+}
+
+// ==================== Start Game ====================
+function startGame(){
+  state = defaultState();
+  state.players = setupModel.players.slice(0, setupModel.count).map((p,i)=>{
+    const colorObj = COLORS.find(c=>c.id===p.color) || COLORS[i];
+    return {
+      id:i,
+      name:p.name || `Player ${i+1}`,
+      colorId:colorObj.id,
+      color:colorObj.hex,
+      colorName:colorObj.name,
+      resources:{wood:0,sheep:0,clay:0,stone:0},
+      vp:0,
+      buildings:new Set(),
+      roads:new Set(),
+      treehouseCount:0,
+      storeCount:0,
+    };
+  });
+
+  const b = buildBoard();
+  state.hexes = b.hexes;
+  state.vertices = b.vertices;
+  state.edges = b.edges;
+  state.vertexAdjacency = b.adj;
+
+  // Initial placement queue
+  const n = state.players.length;
+  const order = [];
+  for(let i=0;i<n;i++) order.push(i);
+  const reverse = order.slice().reverse();
+  state.placementQueue = [];
+  for(const p of order){
+    state.placementQueue.push({ player:p, action:'cabin' });
+    state.placementQueue.push({ player:p, action:'road'  });
+  }
+  for(const p of reverse){
+    state.placementQueue.push({ player:p, action:'cabin', initial2:true });
+    state.placementQueue.push({ player:p, action:'road'  });
+  }
+  state.placementIndex = 0;
+  state.phase = 'initialPlacement';
+  state.currentPlayer = state.placementQueue[0].player;
+  state.buildMode = state.placementQueue[0].action;
+
+  $('setup-screen').hidden = true;
+  $('game-screen').hidden = false;
+
+  // Trade dropdowns
+  const tg=$('trade-give'), tr=$('trade-recv');
+  tg.innerHTML=''; tr.innerHTML='';
+  for(const r of RES_LIST){
+    tg.innerHTML += `<option value="${r}">${RES_INFO[r].label}</option>`;
+    tr.innerHTML += `<option value="${r}">${RES_INFO[r].label}</option>`;
+  }
+  tr.value='sheep';
+
+  bindGameUI();
+  message(`Initial placement: ${currentP().name}, place your first cabin.`);
+  renderAll();
+}
+
+// ==================== Helpers ====================
+function currentP(){ return state.players[state.currentPlayer]; }
+function canAfford(p, type){ const c=COSTS[type]; for(const r in c) if((p.resources[r]||0) < c[r]) return false; return true; }
+function payCost(p, type){ const c=COSTS[type]; for(const r in c) p.resources[r] -= c[r]; }
+
+function isInitialPlacement(){ return state.phase==='initialPlacement'; }
+
+function curPlacementStep(){
+  if(!isInitialPlacement()) return null;
+  return state.placementQueue[state.placementIndex];
+}
+
+// ==================== Validation ====================
+function buildingAt(k){ return state.vertices.get(k).building; }
+function adjVertices(k){ return state.vertexAdjacency.get(k) || new Set(); }
+
+function vertexHasPlayerRoad(playerId, k){
+  for(const [ek, edge] of state.edges){
+    if(!edge.road || edge.road.owner !== playerId) continue;
+    if(edge.v1 === k || edge.v2 === k) return true;
+  }
+  return false;
+}
+
+function getValidVertices(playerId, type){
+  // For new buildings (cabin/treehouse/store) — empty corner, distance rule, road connection (except setup cabin)
+  // For cottage — vertex must have player's own cabin
+  const valid = [];
+  if(type === 'cottage'){
+    for(const [k, v] of state.vertices){
+      if(v.building && v.building.owner === playerId && v.building.type === 'cabin') valid.push(k);
+    }
+    return valid;
+  }
+  for(const [k, v] of state.vertices){
+    if(v.building) continue;
+    // distance rule
+    let blocked=false;
+    for(const nk of adjVertices(k)){
+      if(state.vertices.get(nk).building){ blocked=true; break; }
+    }
+    if(blocked) continue;
+    // road connection (skip during setup cabin placement)
+    if(!isInitialPlacement() && type !== 'cottage'){
+      if(!vertexHasPlayerRoad(playerId, k)) continue;
+    }
+    valid.push(k);
+  }
+  return valid;
+}
+
+function getValidEdges(playerId){
+  const step = curPlacementStep();
+  const valid = [];
+  for(const [ek, edge] of state.edges){
+    if(edge.road) continue;
+    let connected = false;
+    if(isInitialPlacement() && state.lastPlacedCabinKey){
+      // setup road: must touch the cabin just placed
+      if(edge.v1 === state.lastPlacedCabinKey || edge.v2 === state.lastPlacedCabinKey) connected=true;
+    } else {
+      // touches own building or own road
+      const v1 = state.vertices.get(edge.v1);
+      const v2 = state.vertices.get(edge.v2);
+      const v1Own = v1.building && v1.building.owner===playerId;
+      const v2Own = v2.building && v2.building.owner===playerId;
+      // also: blocked-through rule — if the touching vertex has an enemy building, road can't extend through it.
+      // For "touches own road": any edge sharing a vertex with one of player's roads,
+      // BUT that shared vertex must not have an enemy building.
+      if(v1Own || v2Own){ connected=true; }
+      else {
+        // check player's roads on each end
+        for(const end of [edge.v1, edge.v2]){
+          const endV = state.vertices.get(end);
+          // if enemy building blocks, can't extend through
+          if(endV.building && endV.building.owner !== playerId) continue;
+          // any edge incident to this vertex with player road?
+          for(const [ek2, e2] of state.edges){
+            if(ek2===ek) continue;
+            if(!e2.road || e2.road.owner !== playerId) continue;
+            if(e2.v1===end || e2.v2===end){ connected=true; break; }
+          }
+          if(connected) break;
+        }
+      }
+    }
+    if(connected) valid.push(ek);
+  }
+  return valid;
+}
+
+// ==================== Building / placement ====================
+function placeBuilding(type, k){
+  const p = currentP();
+  const v = state.vertices.get(k);
+  if(type === 'cottage'){
+    if(!v.building || v.building.owner !== p.id || v.building.type !== 'cabin'){
+      message('Cottages must upgrade your own cabin.', 'error'); return false;
+    }
+    // remove cabin VP, add cottage
+    p.vp -= VP_VALUE.cabin;
+    p.buildings.delete(k);
+    payCost(p, 'cottage');
+    v.building = { type:'cottage', owner:p.id };
+    p.buildings.add(k);
+    p.vp += VP_VALUE.cottage;
+    message(`${p.name} upgraded a cabin to a cottage.`);
+  } else {
+    // validate spot
+    const valid = getValidVertices(p.id, type);
+    if(!valid.includes(k)){ message('Invalid spot for that building.', 'error'); return false; }
+    const setup = isInitialPlacement();
+    if(!setup){ payCost(p, type); }
+    v.building = { type, owner:p.id };
+    p.buildings.add(k);
+    p.vp += VP_VALUE[type];
+    if(type==='treehouse') p.treehouseCount++;
+    if(type==='store') p.storeCount++;
+    if(setup){
+      const step = curPlacementStep();
+      state.lastPlacedCabinKey = k;
+      if(step.initial2){
+        // grant starting resources
+        const got = {};
+        for(const hi of v.hexIndices){
+          const h = state.hexes[hi];
+          if(h.resource !== 'desert'){
+            p.resources[h.resource]++;
+            got[h.resource] = (got[h.resource]||0)+1;
+          }
+        }
+        const desc = Object.entries(got).map(([r,n])=>`${n} ${RES_INFO[r].label.toLowerCase()}`).join(', ');
+        message(`${p.name} placed second cabin and gained ${desc||'no resources'}.`);
+      } else {
+        message(`${p.name} placed first cabin. Now place a road touching it.`);
+      }
+    } else {
+      message(`${p.name} built a ${BUILD_INFO[type].name.toLowerCase()}.`);
+    }
+  }
+  if(checkWin(p)) return true;
+  if(isInitialPlacement()){
+    advancePlacement();
+  } else {
+    state.buildMode = null;
+  }
+  renderAll();
+  return true;
+}
+
+function placeRoad(ek){
+  const p = currentP();
+  const edge = state.edges.get(ek);
+  const valid = getValidEdges(p.id);
+  if(!valid.includes(ek)){ message('Invalid spot for that road.', 'error'); return false; }
+  const setup = isInitialPlacement();
+  if(!setup) payCost(p, 'road');
+  edge.road = { owner:p.id };
+  p.roads.add(ek);
+  if(setup){
+    message(`${p.name} placed a road.`);
+    advancePlacement();
+  } else {
+    message(`${p.name} built a road.`);
+    state.buildMode = null;
+  }
+  renderAll();
+  return true;
+}
+
+function advancePlacement(){
+  state.placementIndex++;
+  if(state.placementIndex >= state.placementQueue.length){
+    // initial placement done — start regular play
+    state.phase = 'turn';
+    state.turnPhase = 'preRoll';
+    state.currentPlayer = 0;
+    state.buildMode = null;
+    state.lastPlacedCabinKey = null;
+    beginTurnBonus();
+    message(`Initial placement complete. ${currentP().name} starts — roll the dice!`);
+    return;
+  }
+  const step = state.placementQueue[state.placementIndex];
+  state.currentPlayer = step.player;
+  state.buildMode = step.action;
+  if(step.action==='cabin'){
+    state.lastPlacedCabinKey = null;
+    message(`${currentP().name}, place your ${step.initial2?'second':'first'} cabin.`);
+  } else {
+    message(`${currentP().name}, place a road touching your cabin.`);
+  }
+}
+
+// ==================== Turn ====================
+function beginTurnBonus(){
+  const p = currentP();
+  if(p.treehouseCount > 0){
+    p.resources.wood += p.treehouseCount;
+    message(`${p.name} gains ${p.treehouseCount} wood from tree house${p.treehouseCount>1?'s':''}.`);
+  }
+}
+
+function rollDice(){
+  if(state.phase !== 'turn' || state.turnPhase !== 'preRoll' || state.rolling) return;
+  state.rolling = true;
+  $('roll-btn').disabled = true;
+  $('end-btn').disabled = true;
+  const die1 = $('die1'), die2 = $('die2');
+  die1.classList.add('rolling');
+  die2.classList.add('rolling');
+  const fakeRoll = ()=>{
+    die1.textContent = DIE_FACE[1+Math.floor(Math.random()*6)];
+    die2.textContent = DIE_FACE[1+Math.floor(Math.random()*6)];
+  };
+  const interval = setInterval(fakeRoll, 70);
+  setTimeout(()=>{
+    clearInterval(interval);
+    const a = 1+Math.floor(Math.random()*6);
+    const b = 1+Math.floor(Math.random()*6);
+    die1.textContent = DIE_FACE[a];
+    die2.textContent = DIE_FACE[b];
+    die1.classList.remove('rolling');
+    die2.classList.remove('rolling');
+    const sum = a+b;
+    state.lastRoll = sum;
+    $('dice-result').textContent = `Rolled: ${a} + ${b} = ${sum}`;
+    state.rolling = false;
+    state.turnPhase = 'postRoll';
+    resolveProduction(sum);
+    renderAll();
+  }, 700);
+}
+
+function resolveProduction(sum){
+  if(sum === 7){
+    message('Rolled 7 — no resources produced.');
+    return;
+  }
+  // find all hexes matching the number
+  const gains = state.players.map(()=>({ wood:0,sheep:0,clay:0,stone:0 }));
+  let any=false;
+  state.hexes.forEach((h, hi)=>{
+    if(h.number !== sum) return;
+    if(h.resource === 'desert') return;
+    for(const k of h.vertexKeys){
+      const v = state.vertices.get(k);
+      if(!v.building) continue;
+      const yieldAmt = v.building.type === 'cottage' ? 2 : 1;
+      gains[v.building.owner][h.resource] += yieldAmt;
+      any=true;
+    }
+  });
+  gains.forEach((g,i)=>{
+    for(const r of RES_LIST){
+      state.players[i].resources[r] += g[r];
+    }
+  });
+  if(any){
+    const lines = gains.map((g,i)=>{
+      const items = RES_LIST.filter(r=>g[r]>0).map(r=>`${g[r]} ${r}`);
+      return items.length? `${state.players[i].name}: +${items.join(', ')}` : null;
+    }).filter(Boolean);
+    message(`Rolled ${sum}. ${lines.join(' · ')}`);
+  } else {
+    message(`Rolled ${sum} — nobody produced.`);
+  }
+}
+
+function endTurn(){
+  if(state.phase !== 'turn') return;
+  if(state.turnPhase !== 'postRoll'){ message('You must roll before ending your turn.', 'error'); return; }
+  state.buildMode = null;
+  state.currentPlayer = (state.currentPlayer + 1) % state.players.length;
+  state.turnPhase = 'preRoll';
+  state.lastRoll = null;
+  $('dice-result').innerHTML = '&nbsp;';
+  $('die1').textContent = '⚀';
+  $('die2').textContent = '⚀';
+  beginTurnBonus();
+  renderAll();
+}
+
+// ==================== Trade ====================
+function doTrade(){
+  if(state.phase !== 'turn' || state.turnPhase !== 'postRoll'){ message('Trades only in build phase after roll.', 'error'); return; }
+  const p = currentP();
+  if(p.storeCount < 1){ message('You need a store to trade 2:1.', 'error'); return; }
+  const give = $('trade-give').value;
+  const recv = $('trade-recv').value;
+  if(give === recv){ message('Pick two different resources to trade.', 'error'); return; }
+  if((p.resources[give]||0) < 2){ message(`Not enough ${give}.`, 'error'); return; }
+  p.resources[give] -= 2;
+  p.resources[recv] += 1;
+  message(`${p.name} traded 2 ${give} → 1 ${recv}.`, 'success');
+  renderAll();
+}
+
+// ==================== Win ====================
+function checkWin(p){
+  if(p.vp >= 15){
+    state.phase = 'gameOver';
+    state.buildMode = null;
+    showWin(p);
+    return true;
+  }
+  return false;
+}
+
+function showWin(p){
+  $('winner-name').textContent = p.name;
+  $('winner-name').style.color = p.color;
+  $('winner-vp').textContent = `${p.vp} victory points`;
+  $('win-screen').classList.add('show');
+}
+
+// ==================== Build menu ====================
+function tryEnterBuildMode(type){
+  if(state.phase !== 'turn'){ message('Wait for the regular play phase.', 'error'); return; }
+  if(state.turnPhase !== 'postRoll'){ message('Roll the dice before building.', 'error'); return; }
+  const p = currentP();
+  if(!canAfford(p, type)){ message(`Not enough resources for ${BUILD_INFO[type].name.toLowerCase()}.`, 'error'); return; }
+  // Check there's at least one valid spot
+  let validCount;
+  if(type === 'road'){ validCount = getValidEdges(p.id).length; }
+  else { validCount = getValidVertices(p.id, type).length; }
+  if(validCount === 0){
+    if(type === 'cottage') message('No cabins of yours to upgrade.', 'error');
+    else if(type === 'road') message('No legal road spot — extend from your network.', 'error');
+    else message('No legal spot for that building.', 'error');
+    return;
+  }
+  state.buildMode = type;
+  renderAll();
+}
+
+function exitBuildMode(){
+  if(isInitialPlacement()) return; // can't cancel during forced setup
+  state.buildMode = null;
+  renderAll();
+}
+
+// ==================== Rendering ====================
+function renderAll(){
+  if(!state) return;
+  renderTurnBar();
+  renderActiveBanner();
+  renderResources();
+  renderScoreboard();
+  renderBuildMenu();
+  renderTrade();
+  renderControls();
+  renderBoard();
+}
+
+function renderTurnBar(){
+  const bar = $('turn-bar');
+  bar.innerHTML = '';
+  state.players.forEach((p,i)=>{
+    const t = div('turn-tag');
+    if(i === state.currentPlayer && state.phase !== 'gameOver') t.classList.add('active');
+    t.innerHTML = `
+      <span class="dot" style="background:${p.color}"></span>
+      <span>${escapeHtml(p.name)}</span>
+      <span class="vp">${p.vp} VP</span>`;
+    bar.appendChild(t);
+  });
+}
+
+function renderActiveBanner(){
+  const p = currentP();
+  $('active-dot').style.background = p.color;
+  $('active-name').textContent = `${p.name} (${p.colorName})`;
+  let phase = '';
+  if(state.phase === 'initialPlacement'){
+    const step = curPlacementStep();
+    phase = `place ${step.action}${step.initial2?' (2nd)':''}`;
+  } else if(state.phase === 'turn'){
+    phase = state.turnPhase === 'preRoll' ? 'roll the dice' : 'build & trade';
+  } else if(state.phase === 'gameOver'){
+    phase = 'game over';
+  }
+  $('active-phase').textContent = phase;
+}
+
+function renderResources(){
+  const p = currentP();
+  const wrap = $('resources');
+  wrap.innerHTML = '';
+  for(const r of RES_LIST){
+    const c = div('res-card');
+    c.innerHTML = `<div class="ic">${RES_INFO[r].icon}</div><div class="ct">${p.resources[r]||0}</div><div class="nm">${RES_INFO[r].label}</div>`;
+    wrap.appendChild(c);
+  }
+}
+
+function renderScoreboard(){
+  const sb = $('scoreboard');
+  sb.innerHTML = '';
+  state.players.forEach((p,i)=>{
+    const r = div('score-row');
+    if(i === state.currentPlayer && state.phase !== 'gameOver') r.classList.add('me');
+    r.innerHTML = `
+      <span class="dot" style="background:${p.color}"></span>
+      <span class="nm">${escapeHtml(p.name)}</span>
+      <span class="vp">${p.vp} VP</span>`;
+    sb.appendChild(r);
+  });
+}
+
+function costString(type){
+  return Object.entries(COSTS[type]).map(([r,n])=>`${n}${RES_INFO[r].icon}`).join(' ');
+}
+
+function renderBuildMenu(){
+  const grid = $('build-grid');
+  grid.innerHTML = '';
+  const p = currentP();
+  const types = ['road','cabin','cottage','treehouse','store'];
+  for(const t of types){
+    const b = document.createElement('button');
+    b.className = 'build-btn';
+    if(state.buildMode === t) b.classList.add('active');
+    const vp = (VP_VALUE[t]||0);
+    b.innerHTML = `
+      <span class="name">${BUILD_INFO[t].name}${vp?` <span class="vp-tag">${vp}VP</span>`:''}</span>
+      <span class="cost">${costString(t)}</span>`;
+    const allowed = state.phase==='turn' && state.turnPhase==='postRoll' && canAfford(p,t);
+    b.disabled = !allowed;
+    b.addEventListener('click', ()=>{
+      if(state.buildMode === t){ exitBuildMode(); }
+      else tryEnterBuildMode(t);
+    });
+    grid.appendChild(b);
+  }
+  $('cancel-build').style.display = (state.buildMode && !isInitialPlacement()) ? 'inline-block' : 'none';
+}
+
+function renderTrade(){
+  const p = currentP();
+  $('trade-section').style.display = (p.storeCount > 0 && state.phase==='turn' && state.turnPhase==='postRoll') ? 'block' : 'none';
+}
+
+function renderControls(){
+  const isTurn = state.phase==='turn';
+  $('roll-btn').disabled = !(isTurn && state.turnPhase==='preRoll' && !state.rolling);
+  $('end-btn').disabled  = !(isTurn && state.turnPhase==='postRoll' && !state.rolling);
+}
+
+// ----- Board rendering -----
+function ensureDefs(){
+  const defs = $('board-defs');
+  if(defs.dataset.ready) return;
+  defs.dataset.ready = '1';
+  defs.innerHTML = `
+    <pattern id="pat-wood" patternUnits="userSpaceOnUse" width="22" height="22">
+      <rect width="22" height="22" fill="#356d49"/>
+      <polygon points="6,18 11,7 16,18" fill="#1f4029"/>
+      <polygon points="14,18 18,11 22,18" fill="#264a32"/>
+      <polygon points="0,18 4,11 8,18" fill="#264a32"/>
+    </pattern>
+    <pattern id="pat-sheep" patternUnits="userSpaceOnUse" width="20" height="20">
+      <rect width="20" height="20" fill="#bfd07f"/>
+      <ellipse cx="6" cy="7" rx="3" ry="2" fill="#f3eddc"/>
+      <ellipse cx="14" cy="14" rx="3" ry="2" fill="#f3eddc"/>
+      <circle cx="6" cy="7" r="0.6" fill="#2a1a0a"/>
+      <circle cx="14" cy="14" r="0.6" fill="#2a1a0a"/>
+    </pattern>
+    <pattern id="pat-clay" patternUnits="userSpaceOnUse" width="24" height="14">
+      <rect width="24" height="14" fill="#bb6135"/>
+      <line x1="0" y1="7" x2="24" y2="7" stroke="#7a3a1c" stroke-width="1.1"/>
+      <line x1="12" y1="0" x2="12" y2="7" stroke="#7a3a1c" stroke-width="1.1"/>
+      <line x1="0" y1="14" x2="0" y2="7" stroke="#7a3a1c" stroke-width="1.1"/>
+      <line x1="24" y1="14" x2="24" y2="7" stroke="#7a3a1c" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="pat-stone" patternUnits="userSpaceOnUse" width="22" height="22">
+      <rect width="22" height="22" fill="#7d8893"/>
+      <path d="M 2 4 L 9 6 L 6 14" stroke="#4d5a65" stroke-width="1" fill="none"/>
+      <path d="M 12 1 L 17 9 L 14 18" stroke="#4d5a65" stroke-width="1" fill="none"/>
+      <path d="M 4 16 L 11 18 L 8 22" stroke="#4d5a65" stroke-width="1" fill="none"/>
+    </pattern>
+    <pattern id="pat-desert" patternUnits="userSpaceOnUse" width="20" height="20">
+      <rect width="20" height="20" fill="#dab577"/>
+      <circle cx="4" cy="6" r="1.2" fill="#a87f44"/>
+      <circle cx="14" cy="11" r="1" fill="#a87f44"/>
+      <circle cx="9" cy="16" r="1" fill="#a87f44"/>
+      <circle cx="17" cy="3" r="0.9" fill="#a87f44"/>
+    </pattern>
+    <radialGradient id="hex-shade" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="rgba(255,255,255,.18)"/>
+      <stop offset="60%" stop-color="rgba(255,255,255,0)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,.25)"/>
+    </radialGradient>
+  `;
+}
+
+function hexPolygonPoints(corners){
+  return corners.map(c=>`${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+}
+
+function renderBoard(){
+  ensureDefs();
+  const layerHexes  = $('layer-hexes');
+  const layerTokens = $('layer-tokens');
+  const layerEdges  = $('layer-edges-spots');
+  const layerRoads  = $('layer-roads');
+  const layerBldgs  = $('layer-buildings');
+  const layerVerts  = $('layer-vertex-spots');
+  const layerOver   = $('layer-overlays');
+  [layerHexes,layerTokens,layerEdges,layerRoads,layerBldgs,layerVerts,layerOver]
+    .forEach(g=>{ while(g.firstChild) g.removeChild(g.firstChild); });
+
+  // Hexes
+  state.hexes.forEach((h, hi)=>{
+    const pts = hexPolygonPoints(h.corners);
+    const fill = `url(#pat-${h.resource})`;
+    const poly = el('polygon', { points:pts, fill, class:'hex-poly' });
+    layerHexes.appendChild(poly);
+    // shading
+    const shade = el('polygon', { points:pts, fill:'url(#hex-shade)', 'pointer-events':'none' });
+    layerHexes.appendChild(shade);
+    // overlay for interactive tooltip
+    const ov = el('polygon', { points:pts, class:'hex-overlay', 'data-hex':hi });
+    layerHexes.appendChild(ov);
+    ov.addEventListener('mouseenter', e=>{
+      const tip = $('tooltip');
+      const num = h.number ? ` · ${h.number}` : '';
+      tip.textContent = `${RES_INFO[h.resource].label}${num}`;
+      tip.style.display = 'block';
+    });
+    ov.addEventListener('mousemove', e=>{
+      const tip = $('tooltip');
+      tip.style.left = (e.clientX + 14) + 'px';
+      tip.style.top  = (e.clientY + 14) + 'px';
+    });
+    ov.addEventListener('mouseleave', ()=>{ $('tooltip').style.display='none'; });
+  });
+
+  // Number tokens
+  state.hexes.forEach(h=>{
+    if(h.number == null) return;
+    const isRed = (h.number === 6 || h.number === 8);
+    const tg = el('g', { transform:`translate(${h.x.toFixed(1)},${h.y.toFixed(1)})`, 'pointer-events':'none' });
+    tg.appendChild(el('circle', { r:18, class:'token-bg', cx:0, cy:0 }));
+    tg.appendChild(el('circle', { r:15, fill:'none', stroke:'rgba(0,0,0,.18)', cx:0, cy:0 }));
+    const t = el('text', { class:'token-num '+(isRed?'red':'black'), x:0, y:-2 });
+    t.textContent = h.number;
+    tg.appendChild(t);
+    // dots
+    const dots = DOT_COUNT[h.number] || 0;
+    const dotW = 4;
+    const start = -((dots-1) * dotW)/2;
+    for(let i=0;i<dots;i++){
+      tg.appendChild(el('circle', {
+        cx:(start + i*dotW).toFixed(1), cy:11, r:1.4,
+        class:'dot'+(isRed?' red':'')
+      }));
+    }
+    layerTokens.appendChild(tg);
+  });
+
+  // Roads
+  for(const [ek, edge] of state.edges){
+    if(!edge.road) continue;
+    const owner = state.players[edge.road.owner];
+    const dx=edge.x2-edge.x1, dy=edge.y2-edge.y1;
+    const len=Math.sqrt(dx*dx+dy*dy);
+    const ux=dx/len, uy=dy/len;
+    const inset=10;
+    const x1=edge.x1+ux*inset, y1=edge.y1+uy*inset;
+    const x2=edge.x2-ux*inset, y2=edge.y2-uy*inset;
+    // outline
+    layerRoads.appendChild(el('line',{ x1,y1,x2,y2, stroke:'#1c0f06', 'stroke-width':12, 'stroke-linecap':'round' }));
+    layerRoads.appendChild(el('line',{ x1,y1,x2,y2, stroke:owner.color, 'stroke-width':9, 'stroke-linecap':'round', class:'road-line' }));
+  }
+
+  // Buildings
+  for(const [k,v] of state.vertices){
+    if(!v.building) continue;
+    const p = state.players[v.building.owner];
+    const node = renderBuildingIcon(v.building.type, v.x, v.y, p.color);
+    layerBldgs.appendChild(node);
+  }
+
+  // Highlight valid placement spots
+  if(state.buildMode){
+    const p = currentP();
+    if(state.buildMode === 'road'){
+      const valids = getValidEdges(p.id);
+      for(const ek of valids){
+        const e = state.edges.get(ek);
+        const dx=e.x2-e.x1, dy=e.y2-e.y1;
+        const len=Math.sqrt(dx*dx+dy*dy);
+        const ux=dx/len, uy=dy/len;
+        const inset=12;
+        const ln = el('line', {
+          x1:(e.x1+ux*inset).toFixed(1), y1:(e.y1+uy*inset).toFixed(1),
+          x2:(e.x2-ux*inset).toFixed(1), y2:(e.y2-uy*inset).toFixed(1),
+          class:'spot-edge'
+        });
+        ln.addEventListener('click', ()=>placeRoad(ek));
+        layerEdges.appendChild(ln);
+      }
+    } else {
+      const type = state.buildMode;
+      const valids = getValidVertices(p.id, type);
+      for(const k of valids){
+        const v = state.vertices.get(k);
+        const c = el('circle', { cx:v.x.toFixed(1), cy:v.y.toFixed(1), r:11, class:'spot-vertex' });
+        c.addEventListener('click', ()=>placeBuilding(type, k));
+        layerVerts.appendChild(c);
+      }
+    }
+  }
+}
+
+function renderBuildingIcon(type, x, y, color){
+  const g = el('g', { transform:`translate(${x.toFixed(1)},${y.toFixed(1)})`, 'pointer-events':'none' });
+  const dark = '#1c0f06';
+  if(type === 'cabin'){
+    // small house
+    g.appendChild(el('rect',  { x:-9, y:-2, width:18, height:12, fill:color, class:'bldg-stroke' }));
+    g.appendChild(el('polygon',{ points:'-11,-2 0,-12 11,-2', fill:color, class:'bldg-stroke' }));
+    g.appendChild(el('rect',  { x:-3, y:3, width:6, height:7, fill:dark }));
+  } else if(type === 'cottage'){
+    g.appendChild(el('rect',  { x:-12, y:-2, width:24, height:14, fill:color, class:'bldg-stroke' }));
+    g.appendChild(el('polygon',{ points:'-14,-2 0,-15 14,-2', fill:color, class:'bldg-stroke' }));
+    g.appendChild(el('rect',  { x:5, y:-12, width:4, height:6, fill:dark, class:'bldg-stroke' }));
+    g.appendChild(el('rect',  { x:-9, y:1, width:5, height:5, fill:'#fff', class:'bldg-stroke' }));
+    g.appendChild(el('rect',  { x:4, y:1, width:5, height:5, fill:'#fff', class:'bldg-stroke' }));
+    g.appendChild(el('rect',  { x:-2, y:6, width:4, height:6, fill:dark }));
+  } else if(type === 'treehouse'){
+    // trunk
+    g.appendChild(el('rect',  { x:-2, y:0, width:4, height:14, fill:'#5d3922', class:'bldg-stroke' }));
+    // canopy (foliage)
+    g.appendChild(el('ellipse',{ cx:0, cy:-7, rx:13, ry:11, fill:'#2d5a3d', class:'bldg-stroke' }));
+    g.appendChild(el('ellipse',{ cx:0, cy:-7, rx:9, ry:7, fill:'#3a7250' }));
+    // platform
+    g.appendChild(el('rect',  { x:-9, y:-3, width:18, height:5, fill:color, class:'bldg-stroke' }));
+    // mini cabin on top
+    g.appendChild(el('rect',  { x:-5, y:-9, width:10, height:6, fill:color, class:'bldg-stroke' }));
+    g.appendChild(el('polygon',{ points:'-6,-9 0,-14 6,-9', fill:color, class:'bldg-stroke' }));
+  } else if(type === 'store'){
+    // body
+    g.appendChild(el('rect',  { x:-13, y:-2, width:26, height:14, fill:color, class:'bldg-stroke' }));
+    // door
+    g.appendChild(el('rect',  { x:-3, y:5, width:6, height:7, fill:dark }));
+    // windows
+    g.appendChild(el('rect',  { x:-11, y:1, width:5, height:4, fill:'#fff', class:'bldg-stroke' }));
+    g.appendChild(el('rect',  { x:6, y:1, width:5, height:4, fill:'#fff', class:'bldg-stroke' }));
+    // striped awning
+    for(let i=0;i<8;i++){
+      const x = -13 + i*3.25;
+      g.appendChild(el('rect', { x:x.toFixed(2), y:-7, width:3.25, height:5, fill: i%2===0?color:'#fff' }));
+    }
+    g.appendChild(el('line', { x1:-13, y1:-7, x2:13, y2:-7, stroke:dark, 'stroke-width':1.4 }));
+    g.appendChild(el('line', { x1:-13, y1:-2, x2:13, y2:-2, stroke:dark, 'stroke-width':1.4 }));
+  }
+  return g;
+}
+
+// ==================== Messages ====================
+let messageTimer = null;
+function message(text, kind=''){
+  const m = $('message');
+  m.textContent = text;
+  m.classList.remove('error','success');
+  if(kind) m.classList.add(kind);
+  if(messageTimer) clearTimeout(messageTimer);
+  if(kind === 'error' || kind === 'success'){
+    messageTimer = setTimeout(()=>{ m.classList.remove('error','success'); }, 2400);
+  }
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+// ==================== Bind game UI ====================
+function bindGameUI(){
+  if($('roll-btn').dataset.bound) return;
+  $('roll-btn').dataset.bound='1';
+  $('roll-btn').addEventListener('click', rollDice);
+  $('end-btn').addEventListener('click', endTurn);
+  $('cancel-build').addEventListener('click', exitBuildMode);
+  $('trade-btn').addEventListener('click', doTrade);
+  $('newgame-btn').addEventListener('click', ()=>{
+    $('win-screen').classList.remove('show');
+    $('game-screen').hidden = true;
+    $('setup-screen').hidden = false;
+    state = null;
+  });
+  // Click outside spots cancels build mode
+  $('board').addEventListener('click', (e)=>{
+    if(!state || !state.buildMode) return;
+    if(isInitialPlacement()) return;
+    // if click target is one of the spot elements, it'll handle it
+    const tag = e.target.tagName;
+    if(e.target.classList.contains('spot-vertex') || e.target.classList.contains('spot-edge')) return;
+    // don't cancel just because user clicked a hex
+  });
+}
+
+// ==================== Init ====================
+initSetup();
+
+})();
+</script>
+</body>
+</html>
